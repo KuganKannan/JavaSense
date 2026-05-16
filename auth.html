@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaSense — Sign In</title>
+<script>
+const SUPABASE_URL  = '%VITE_SUPABASE_URL%';
+const SUPABASE_ANON = '%VITE_SUPABASE_ANON%';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#080808;--navy-2:#101010;--navy-3:#161616;
+  --card:#222;--border:#2c2c2c;--border-2:#1c1c1c;
+  --panel:#1a1a1a;
+  --orange:#f97316;--amber:#f59e0b;
+  --orange-glow:rgba(249,115,22,.16);
+  --green:#22c55e;--green-dim:rgba(34,197,94,.14);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.14);
+  --text:#f2f2f2;--text-2:#9ca3af;--text-3:#5a6070;
+  --radius:8px;--radius-lg:14px;
+  --shadow:0 8px 32px rgba(0,0,0,.7);
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--navy);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+body::before{
+  content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);
+  width:800px;height:700px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center,rgba(249,115,22,.07) 0%,transparent 68%);
+}
+
+/* BRAND */
+.brand-wrap{display:flex;align-items:center;gap:10px;margin-bottom:32px;text-decoration:none;position:relative;z-index:1}
+.brand-badge{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(145deg,var(--orange),var(--amber));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px rgba(249,115,22,.45);
+}
+.brand-badge img{width:24px;height:24px;filter:invert(1);mix-blend-mode:screen;object-fit:contain}
+.brand-name{
+  font-size:22px;font-weight:900;letter-spacing:-.7px;
+  background:linear-gradient(130deg,var(--orange),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* CARD */
+.auth-card{
+  background:var(--navy-2);border:1px solid var(--border);
+  border-radius:20px;width:100%;max-width:420px;
+  box-shadow:0 32px 80px rgba(0,0,0,.8),0 0 60px rgba(249,115,22,.05);
+  overflow:hidden;position:relative;z-index:1;
+}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{
+  flex:1;padding:16px;text-align:center;
+  font-size:14px;font-weight:700;cursor:pointer;
+  color:var(--text-3);transition:all .18s;
+  background:none;border:none;
+}
+.tab:hover{color:var(--text-2)}
+.tab.active{color:var(--orange);box-shadow:inset 0 -2px 0 var(--orange)}
+
+/* FORM */
+.form-body{padding:28px}
+.form-title{font-size:20px;font-weight:900;margin-bottom:6px;letter-spacing:-.4px}
+.form-sub{font-size:13px;color:var(--text-2);margin-bottom:24px;line-height:1.5}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px}
+.field input{
+  width:100%;padding:11px 14px;
+  background:var(--navy-3);border:1.5px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.field input::placeholder{color:var(--text-3)}
+.field input:focus{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow)}
+
+.field-hint{font-size:11px;color:var(--text-3);margin-top:5px}
+
+.btn-submit{
+  width:100%;padding:13px;border:none;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--orange),var(--amber));
+  color:#000;font-size:15px;font-weight:800;cursor:pointer;
+  transition:all .18s;letter-spacing:.02em;margin-top:6px;
+  box-shadow:0 3px 14px rgba(249,115,22,.4);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-submit:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 6px 22px rgba(249,115,22,.55)}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* SPINNER inside button */
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-spinner{
+  width:16px;height:16px;border:2.5px solid rgba(0,0,0,.25);
+  border-top-color:#000;border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+
+/* MESSAGES */
+.msg{
+  display:none;padding:11px 14px;border-radius:var(--radius);
+  font-size:13px;font-weight:600;line-height:1.5;margin-bottom:16px;
+}
+.msg.error{background:var(--red-dim);border:1px solid rgba(239,68,68,.35);color:var(--red)}
+.msg.success{background:var(--green-dim);border:1px solid rgba(34,197,94,.35);color:var(--green)}
+.msg.show{display:block}
+
+/* DIVIDER */
+.divider{
+  display:flex;align-items:center;gap:12px;
+  margin:20px 0;font-size:12px;color:var(--text-3);
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FOOTER LINKS */
+.card-footer{
+  border-top:1px solid var(--border);padding:16px 28px;
+  text-align:center;font-size:13px;color:var(--text-3);
+}
+.card-footer a{color:var(--orange);font-weight:600;text-decoration:none}
+.card-footer a:hover{text-decoration:underline}
+
+/* BACK LINK */
+.back-link{
+  margin-top:24px;font-size:13px;color:var(--text-3);
+  text-align:center;position:relative;z-index:1;
+}
+.back-link a{color:var(--text-2);font-weight:600;text-decoration:none}
+.back-link a:hover{color:var(--orange)}
+</style>
+</head>
+<body>
+
+<a class="brand-wrap" href="landing.html">
+  <div class="brand-badge">
+    <img src="/logo.png" alt="JavaSense" width="24" height="24">
+  </div>
+  <span class="brand-name">JavaSense</span>
+</a>
+
+<div class="auth-card">
+  <div class="tabs">
+    <button class="tab" id="tabLogin" onclick="switchTab('login')">Log in</button>
+    <button class="tab" id="tabSignup" onclick="switchTab('signup')">Sign up</button>
+  </div>
+
+  <div class="form-body">
+    <div id="formTitle" class="form-title"></div>
+    <div id="formSub" class="form-sub"></div>
+
+    <div class="msg error" id="msgError"></div>
+    <div class="msg success" id="msgSuccess"></div>
+
+    <form id="authForm" onsubmit="handleSubmit(event)" novalidate>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" minlength="6">
+        <div class="field-hint" id="pwHint" style="display:none">Must be at least 6 characters</div>
+      </div>
+      <button class="btn-submit" id="submitBtn" type="submit">
+        <span id="submitLabel">Log in</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="card-footer" id="cardFooter"></div>
+</div>
+
+<div class="back-link">
+  <a href="landing.html">← Back to home</a>
+</div>
+
+<script>
+const _sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+let _mode = 'login';
+let _loading = false;
+
+// Redirect if already signed in
+(async () => {
+  const { data: { session } } = await _sb.auth.getSession();
+  if (session) window.location.href = 'index.html';
+})();
+
+// Read ?tab= param
+const _tab = new URLSearchParams(location.search).get('tab');
+switchTab(_tab === 'signup' ? 'signup' : 'login');
+
+function switchTab(mode) {
+  _mode = mode;
+  const isLogin = mode === 'login';
+
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabSignup').classList.toggle('active', !isLogin);
+
+  document.getElementById('formTitle').textContent  = isLogin ? 'Welcome back' : 'Create your account';
+  document.getElementById('formSub').textContent    = isLogin
+    ? 'Log in to continue your Java learning journey.'
+    : 'Start learning Java for free — no credit card required.';
+  document.getElementById('submitLabel').textContent = isLogin ? 'Log in' : 'Create account';
+  document.getElementById('pwHint').style.display    = isLogin ? 'none' : 'block';
+  document.getElementById('cardFooter').innerHTML    = isLogin
+    ? `Don't have an account? <a href="#" onclick="switchTab('signup');return false">Sign up free</a>`
+    : `Already have an account? <a href="#" onclick="switchTab('login');return false">Log in</a>`;
+
+  // Update URL param without reload
+  const url = new URL(location.href);
+  url.searchParams.set('tab', mode);
+  history.replaceState(null, '', url);
+
+  clearMessages();
+  document.getElementById('password').value = '';
+}
+
+async function handleSubmit(e) {
+  e.preventDefault();
+  if (_loading) return;
+
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) return;
+
+  setLoading(true);
+  clearMessages();
+
+  try {
+    if (_mode === 'signup') {
+      const { data, error } = await _sb.auth.signUp({ email, password });
+      if (error) throw error;
+
+      if (data.session) {
+        // Email confirmation disabled — user is immediately logged in
+        window.location.href = 'index.html';
+      } else {
+        showSuccess('Account created! Check your email for a confirmation link, then log in.');
+        switchTab('login');
+      }
+    } else {
+      const { error } = await _sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      window.location.href = 'index.html';
+    }
+  } catch (err) {
+    showError(friendlyError(err.message));
+  } finally {
+    setLoading(false);
+  }
+}
+
+function friendlyError(msg) {
+  if (!msg) return 'Something went wrong. Please try again.';
+  if (msg.includes('Invalid login credentials')) return 'Incorrect email or password.';
+  if (msg.includes('Email not confirmed'))        return 'Please confirm your email first, then log in.';
+  if (msg.includes('User already registered'))    return 'An account with this email already exists.';
+  if (msg.includes('Password should be'))         return 'Password must be at least 6 characters.';
+  return msg;
+}
+
+function setLoading(on) {
+  _loading = on;
+  const btn = document.getElementById('submitBtn');
+  const lbl = document.getElementById('submitLabel');
+  btn.disabled = on;
+  if (on) {
+    lbl.innerHTML = '<div class="btn-spinner"></div>';
+  } else {
+    lbl.textContent = _mode === 'login' ? 'Log in' : 'Create account';
+  }
+}
+
+function showError(msg)   { const el = document.getElementById('msgError');   el.textContent = msg; el.classList.add('show'); }
+function showSuccess(msg) { const el = document.getElementById('msgSuccess'); el.textContent = msg; el.classList.add('show'); }
+function clearMessages()  {
+  document.getElementById('msgError').classList.remove('show');
+  document.getElementById('msgSuccess').classList.remove('show');
+}
+</script>
+</body>
+</html>

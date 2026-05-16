@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaSense — Learn Java the Smart Way</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#080808;--navy-2:#101010;--navy-3:#161616;
+  --card:#222;--border:#2c2c2c;--border-2:#1c1c1c;
+  --orange:#f97316;--orange-2:#ea6800;--amber:#f59e0b;
+  --orange-glow:rgba(249,115,22,.16);
+  --green:#22c55e;--blue:#60a5fa;
+  --text:#f2f2f2;--text-2:#9ca3af;--text-3:#5a6070;
+}
+html{scroll-behavior:smooth}
+body{background:var(--navy);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ── NAV ─────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(8,8,8,.92);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0 40px;height:64px;
+  display:flex;align-items:center;gap:16px;
+}
+.nav-brand{display:flex;align-items:center;gap:10px;flex:1}
+.nav-logo-badge{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(145deg,var(--orange),var(--amber));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 10px rgba(249,115,22,.4);flex-shrink:0;
+}
+.nav-logo-badge img{width:22px;height:22px;filter:invert(1);mix-blend-mode:screen;object-fit:contain}
+.nav-brand-name{
+  font-size:20px;font-weight:900;letter-spacing:-.7px;
+  background:linear-gradient(130deg,var(--orange),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.btn-ghost{
+  padding:8px 20px;border:1.5px solid var(--border);border-radius:8px;
+  background:none;color:var(--text-2);font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .18s;white-space:nowrap;display:inline-block;
+}
+.btn-ghost:hover{border-color:var(--orange);color:var(--text)}
+.btn-primary{
+  padding:9px 22px;border:none;border-radius:8px;
+  background:linear-gradient(135deg,var(--orange),var(--amber));
+  color:#000;font-size:14px;font-weight:800;cursor:pointer;
+  transition:all .18s;white-space:nowrap;display:inline-block;
+  box-shadow:0 3px 14px rgba(249,115,22,.4);
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 6px 22px rgba(249,115,22,.55)}
+
+/* ── HERO ─────────────────────────────────────────────────── */
+.hero-glow{
+  position:fixed;top:-200px;left:50%;transform:translateX(-50%);
+  width:900px;height:700px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center,rgba(249,115,22,.07) 0%,transparent 68%);
+}
+.hero{
+  position:relative;z-index:1;
+  padding:140px 40px 100px;
+  text-align:center;max-width:1100px;margin:0 auto;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 16px;border-radius:20px;
+  background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);
+  font-size:12px;font-weight:700;color:var(--orange);
+  letter-spacing:.06em;text-transform:uppercase;margin-bottom:28px;
+}
+h1{
+  font-size:clamp(42px,6.5vw,80px);font-weight:900;
+  letter-spacing:-2.5px;line-height:1.04;margin-bottom:24px;
+}
+.grad{
+  background:linear-gradient(130deg,var(--orange),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:clamp(16px,2.2vw,20px);color:var(--text-2);
+  max-width:620px;margin:0 auto 40px;line-height:1.65;
+}
+.hero-ctas{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px;
+}
+.hero-ctas .btn-primary,.hero-ctas .btn-ghost{
+  padding:13px 32px;font-size:16px;border-radius:10px;
+}
+
+/* ── DEMO CODE CARD ───────────────────────────────────────── */
+.demo-card{
+  background:#0d0d0d;border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;max-width:680px;margin:0 auto;text-align:left;
+  box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 80px rgba(249,115,22,.05);
+}
+.demo-top{
+  background:#111;border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;align-items:center;gap:7px;
+}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+.demo-file{margin-left:auto;font-size:12px;color:var(--text-3);font-family:monospace}
+.demo-code{
+  padding:24px;font-family:'Fira Code',Consolas,'Courier New',monospace;
+  font-size:13.5px;line-height:1.85;color:#e2e2e2;
+}
+.kw{color:#f97316;font-weight:700}.cls{color:#f59e0b}
+.fn{color:#60a5fa}.str{color:#22c55e}.cmt{color:#4b5563;font-style:italic}.num{color:#a78bfa}
+.demo-output{
+  background:#060606;border-top:1px solid var(--border);
+  padding:14px 24px;font-family:monospace;font-size:13px;
+}
+.out-label{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.out-line{color:#22c55e}
+
+/* ── SHARED SECTION ────────────────────────────────────────── */
+.section{padding:80px 40px;max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{
+  text-align:center;font-size:12px;font-weight:700;
+  color:var(--orange);text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px;
+}
+h2{
+  text-align:center;font-size:clamp(28px,4vw,46px);
+  font-weight:900;letter-spacing:-1.2px;margin-bottom:12px;
+}
+.section-sub{
+  text-align:center;color:var(--text-2);font-size:17px;
+  max-width:520px;margin:0 auto 52px;
+}
+
+/* ── FEATURES ──────────────────────────────────────────────── */
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.feat-card{
+  background:var(--navy-3);border:1px solid var(--border);
+  border-radius:16px;padding:28px;transition:all .2s;
+}
+.feat-card:hover{border-color:rgba(249,115,22,.4);transform:translateY(-4px);box-shadow:0 20px 48px rgba(0,0,0,.55)}
+.feat-icon{font-size:32px;margin-bottom:16px;display:block;line-height:1}
+.feat-title{font-size:17px;font-weight:800;margin-bottom:8px}
+.feat-desc{font-size:14px;color:var(--text-2);line-height:1.65}
+
+/* ── TRACKS ─────────────────────────────────────────────────── */
+.tracks-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.track-card{
+  background:var(--navy-3);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;transition:all .2s;
+}
+.track-card:hover{border-color:rgba(249,115,22,.35);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.track-bar{height:4px}
+.bar-green{background:linear-gradient(90deg,#22c55e,#4ade80)}
+.bar-blue{background:linear-gradient(90deg,#60a5fa,#818cf8)}
+.bar-orange{background:linear-gradient(90deg,var(--orange),var(--amber))}
+.track-body{padding:24px}
+.track-emoji{font-size:28px;margin-bottom:12px;line-height:1}
+.track-level{
+  display:inline-flex;padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:700;margin-bottom:12px;
+}
+.lv-beg{background:rgba(34,197,94,.12);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+.lv-int{background:rgba(96,165,250,.12);color:#60a5fa;border:1px solid rgba(96,165,250,.3)}
+.lv-pro{background:rgba(249,115,22,.12);color:var(--orange);border:1px solid rgba(249,115,22,.3)}
+.track-name{font-size:18px;font-weight:900;margin-bottom:8px}
+.track-desc{font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:16px}
+.track-meta{display:flex;gap:14px;font-size:12px;color:var(--text-3)}
+
+/* ── STATS BAR ──────────────────────────────────────────────── */
+.stats-bar{
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--navy-2);padding:52px 40px;
+}
+.stats-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:32px;
+}
+.stat-num{
+  font-size:38px;font-weight:900;line-height:1;margin-bottom:6px;
+  background:linear-gradient(130deg,var(--orange),var(--amber));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.stat-label{font-size:14px;color:var(--text-3);font-weight:600;text-align:center}
+
+/* ── CTA ─────────────────────────────────────────────────────── */
+.cta-wrap{
+  text-align:center;padding:100px 40px;max-width:720px;margin:0 auto;
+  position:relative;z-index:1;
+}
+.cta-wrap h2{letter-spacing:-1.5px}
+.cta-sub{font-size:18px;color:var(--text-2);margin-bottom:36px;margin-top:12px}
+.cta-wrap .btn-primary{padding:16px 44px;font-size:18px;border-radius:12px}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+footer{
+  border-top:1px solid var(--border);padding:32px 40px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+}
+.footer-copy{font-size:13px;color:var(--text-3)}
+
+/* ── ANIMATIONS ──────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .7s ease both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}.d4{animation-delay:.45s}
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media(max-width:640px){
+  nav{padding:0 20px}
+  .hero{padding:100px 20px 70px}
+  .section{padding:60px 20px}
+  .feat-grid,.tracks-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;text-align:center}
+  .stats-bar{padding:40px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero-glow"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="landing.html">
+    <div class="nav-logo-badge">
+      <img src="/logo.png" alt="JavaSense" width="22" height="22">
+    </div>
+    <span class="nav-brand-name">JavaSense</span>
+  </a>
+  <a class="btn-ghost" href="auth.html?tab=login">Log in</a>
+  <a class="btn-primary" href="auth.html?tab=signup">Get Started Free</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero anim">
+  <div class="hero-eyebrow anim">☕ Java &nbsp;·&nbsp; Interactive &nbsp;·&nbsp; Gamified</div>
+  <h1 class="anim d1">Learn Java.<br><span class="grad">The Smart Way.</span></h1>
+  <p class="hero-sub anim d2">
+    JavaSense is an interactive learning platform with structured tracks,
+    a live code editor, XP rewards, and daily streaks — everything you need
+    to go from beginner to professional.
+  </p>
+  <div class="hero-ctas anim d3">
+    <a class="btn-primary" href="auth.html?tab=signup">Start Learning Free →</a>
+    <a class="btn-ghost" href="#features">See what's inside ↓</a>
+  </div>
+
+  <!-- Fake code editor demo -->
+  <div class="demo-card anim d4">
+    <div class="demo-top">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <div class="demo-file">HelloWorld.java</div>
+    </div>
+    <div class="demo-code"><span class="kw">public class</span> <span class="cls">HelloWorld</span> {<br>
+&nbsp;&nbsp;<span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cmt">// Your first Java program 🎉</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Hello, JavaSense!"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"XP earned: "</span> + <span class="num">50</span>);<br>
+&nbsp;&nbsp;}<br>
+}</div>
+    <div class="demo-output">
+      <div class="out-label">▶ Output</div>
+      <div class="out-line">Hello, JavaSense!</div>
+      <div class="out-line">XP earned: 50</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="section">
+  <div class="eyebrow">Why JavaSense</div>
+  <h2>Everything you need<br>to master Java.</h2>
+  <p class="section-sub">From your first Hello World to production-grade patterns — all in one place.</p>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <span class="feat-icon">🏆</span>
+      <div class="feat-title">Earn XP as You Learn</div>
+      <p class="feat-desc">Every lesson, quiz, and code challenge rewards you with XP. Level up, unlock titles like "Java Ninja", and watch your rank grow.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔥</span>
+      <div class="feat-title">Daily Streaks</div>
+      <p class="feat-desc">Build a study habit with daily streak tracking. A 30-day heatmap shows your consistency and keeps you coming back.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">💻</span>
+      <div class="feat-title">Live Java Editor</div>
+      <p class="feat-desc">Write and run Java code right in your browser. No setup, no IDE needed — just open JavaSense and start coding.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🛤️</span>
+      <div class="feat-title">Structured Tracks</div>
+      <p class="feat-desc">Three guided learning paths from Fundamentals to Professional-grade Java. Each module unlocks as you progress.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKS -->
+<section class="section">
+  <h2>Three Tracks.<br><span class="grad">One Platform.</span></h2>
+  <p class="section-sub">Choose your starting point and advance at your own pace.</p>
+  <div class="tracks-grid">
+    <div class="track-card">
+      <div class="track-bar bar-green"></div>
+      <div class="track-body">
+        <div class="track-emoji">☕</div>
+        <div class="track-level lv-beg">Beginner</div>
+        <div class="track-name">Java Fundamentals</div>
+        <div class="track-desc">Start from scratch. Variables, loops, methods, OOP basics — everything you need to write real Java programs.</div>
+        <div class="track-meta"><span>📦 5 modules</span><span>📖 25 lessons</span><span>⏱ ~8h</span></div>
+      </div>
+    </div>
+    <div class="track-card">
+      <div class="track-bar bar-blue"></div>
+      <div class="track-body">
+        <div class="track-emoji">⚡</div>
+        <div class="track-level lv-int">Intermediate</div>
+        <div class="track-name">Intermediate Java</div>
+        <div class="track-desc">Go deeper with generics, collections, lambdas, streams, and exception handling to build real-world applications.</div>
+        <div class="track-meta"><span>📦 6 modules</span><span>📖 30 lessons</span><span>⏱ ~12h</span></div>
+      </div>
+    </div>
+    <div class="track-card">
+      <div class="track-bar bar-orange"></div>
+      <div class="track-body">
+        <div class="track-emoji">🔥</div>
+        <div class="track-level lv-pro">Professional</div>
+        <div class="track-name">Professional Java</div>
+        <div class="track-desc">Design patterns, concurrency, JVM internals, performance tuning — the Java written in production systems.</div>
+        <div class="track-meta"><span>📦 8 modules</span><span>📖 32 lessons</span><span>⏱ ~18h</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">3</div>
+      <div class="stat-label">Learning Tracks</div>
+    </div>
+    <div>
+      <div class="stat-num">87+</div>
+      <div class="stat-label">Lessons</div>
+    </div>
+    <div>
+      <div class="stat-num">Live</div>
+      <div class="stat-label">Java Execution</div>
+    </div>
+    <div>
+      <div class="stat-num">Free</div>
+      <div class="stat-label">To Get Started</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <h2>Ready to start your<br><span class="grad">Java journey?</span></h2>
+  <p class="cta-sub">Create your free account in seconds. No credit card required.</p>
+  <a class="btn-primary" href="auth.html?tab=signup">Create Free Account →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a class="nav-brand" href="landing.html">
+    <div class="nav-logo-badge" style="width:30px;height:30px;border-radius:8px">
+      <img src="/logo.png" alt="JavaSense" width="18" height="18">
+    </div>
+    <span class="nav-brand-name" style="font-size:16px">JavaSense</span>
+  </a>
+  <div class="footer-copy">© 2025 JavaSense · Made for Java learners</div>
+</footer>
+
+</body>
+</html>
